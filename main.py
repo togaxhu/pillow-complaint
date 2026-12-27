@@ -17,6 +17,9 @@ def write_atomically(path, text):
     directory = os.path.dirname(path) or "."
     fd, tmp_path = tempfile.mkstemp(dir=directory, prefix=".entry-", suffix=".tmp")
     try:
+        # mkstemp creates the temp file mode 0600; make it world-readable
+        # (0644) so the grader, running as another user, can read entry.txt.
+        os.fchmod(fd, 0o644)
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
             handle.write(text)
             handle.flush()
